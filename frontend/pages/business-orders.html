@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Business Orders | TradeHub</title>
+
+    <link rel="stylesheet"
+          href="../css/style.css">
+
+    <link rel="stylesheet"
+          href="../css/products.css">
+
+<style>
+/* Seller order workspace: compact, deliberate and responsive. */
+.business-order-card{border:1px solid var(--border-color,#263449);border-radius:20px;overflow:hidden;margin:22px 0;background:var(--card-bg,#101827);box-shadow:0 12px 32px #0002;animation:orderIn .35s ease both;transition:transform .2s,box-shadow .2s}
+.business-order-card:hover{transform:translateY(-2px);box-shadow:0 18px 40px #0003}.business-order-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.business-order-actions button{transition:transform .18s,filter .18s}.business-order-actions button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.business-order-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.business-order-meta>div span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.13em;opacity:.65;margin-bottom:8px}.business-order-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:20px;padding:15px 0;border-bottom:1px solid #263449}.business-order-item>div strong,.business-order-item>div span{display:block}.business-order-item>div span{opacity:.7;margin-top:6px}.business-order-total{display:flex;justify-content:flex-end;gap:10px;align-items:center;margin:20px 0;font-size:14px}.business-order-total strong{color:#4fe0b7;font-size:21px}.business-delivery-badge{display:inline-flex;padding:7px 11px;border-radius:999px;background:#16392f;color:#6ef0c5;font-size:12px;margin-top:12px}
+.business-modal-backdrop{position:fixed;inset:0;background:rgba(2,6,11,.78);backdrop-filter:blur(12px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:22px;animation:fadeIn .18s ease}.business-modal{position:relative;width:min(820px,100%);max-height:min(90vh,900px);overflow:auto;background:linear-gradient(145deg,#111d2d,#0c1421);border:1px solid #30445e;border-radius:24px;padding:clamp(20px,3vw,34px);box-shadow:0 28px 100px #0009;animation:modalIn .25s ease;color:#eef5ff}.business-modal-header{padding:0 36px 20px 0;border-bottom:1px solid #26374d;margin-bottom:20px}.business-modal .section-label{display:inline-block;color:#4fe0b7;font-size:11px;font-weight:800;letter-spacing:.2em;margin-bottom:10px}.business-modal h2{font-size:clamp(23px,3vw,30px);line-height:1.15;margin:0 0 8px}.business-modal .muted{color:#9aacc2;line-height:1.6}.business-modal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:22px 0}.business-modal label{display:block;font-size:12px;font-weight:650;margin-bottom:8px;color:#c4d3e5}.business-modal input,.business-modal select,.business-modal textarea{display:block;width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:1px solid #2c405a;background:#0a1320;color:#eef5ff;font:inherit;outline:none;transition:border-color .18s,box-shadow .18s}.business-modal input:focus,.business-modal select:focus,.business-modal textarea:focus{border-color:#4fe0b7;box-shadow:0 0 0 3px #4fe0b722}.business-modal textarea{resize:vertical;min-height:94px}.business-modal .wide{grid-column:1/-1}.business-modal-items{border:1px solid #293b52;border-radius:16px;padding:18px;background:#0a1320;margin-top:20px}.business-modal-items h3{margin:0 0 12px;font-size:16px}.business-modal-items p{padding:10px 0;border-bottom:1px solid #1e2d40;margin:0;overflow-wrap:anywhere}.business-modal-items p:last-child{border-bottom:0}.business-modal-actions{position:sticky;bottom:-1px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:24px -2px -2px;padding:16px 0 2px;background:linear-gradient(180deg,rgba(17,29,45,.88),#111d2d 25%)}.business-modal-actions button{min-height:44px}.business-modal-close{position:absolute;top:22px;right:24px;width:38px;height:38px;border:1px solid #30445e;border-radius:12px;background:#172438;color:#e7f0fb;font-size:24px;cursor:pointer;transition:transform .18s,background .18s}.business-modal-close:hover{transform:rotate(90deg);background:#243650}.business-modal-save-status{min-height:20px;margin:12px 0 0;color:#4fe0b7;font-size:13px}
+@keyframes orderIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:760px){.business-order-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.business-order-item{grid-template-columns:minmax(0,1fr) auto;gap:10px}.business-order-item>strong{grid-column:1/-1}.business-modal-backdrop{padding:10px;align-items:flex-end}.business-modal{width:100%;max-height:92vh;border-radius:22px 22px 12px 12px;padding:22px 18px}.business-modal-grid{grid-template-columns:1fr;gap:13px}.business-modal .wide{grid-column:auto}.business-modal-actions{display:grid;grid-template-columns:1fr 1fr}.business-modal-actions button{width:100%}}
+@media(prefers-reduced-motion:reduce){.business-order-card,.business-modal-backdrop,.business-modal,.business-modal-close,.business-order-actions button{animation:none!important;transition:none!important}}
+</style>
+</head>
+
+
+<body>
+<script src="../js/platform.js"></script>
+
+
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+
+
+
+
+
+<!-- =====================================================
+     MAIN
+===================================================== -->
+
+<main class="product-page">
+
+
+    <div class="page-header">
+
+        <span class="section-label">
+            BUSINESS MANAGEMENT
+        </span>
+
+        <h1>
+            Customer <span>Orders</span>
+        </h1>
+
+        <p>
+            Manage orders containing your products.
+        </p>
+
+    </div>
+
+
+
+    <!-- FILTER -->
+
+    <div class="order-filter">
+
+        <button
+            class="order-filter-btn active"
+            data-status="All">
+
+            All
+
+        </button>
+
+
+        <button
+            class="order-filter-btn"
+            data-status="Order Placed">
+
+            New
+
+        </button>
+
+
+        <button
+            class="order-filter-btn"
+            data-status="Processing">
+
+            Processing
+
+        </button>
+
+
+        <button
+            class="order-filter-btn"
+            data-status="Shipped">
+
+            Shipped
+
+        </button>
+
+
+        <button
+            class="order-filter-btn"
+            data-status="Out for Delivery">
+
+            Out for Delivery
+
+        </button>
+
+
+        <button
+            class="order-filter-btn"
+            data-status="Delivered">
+
+            Delivered
+
+        </button>
+
+    </div>
+
+
+
+    <div id="businessOrdersContainer">
+
+    </div>
+
+
+</main>
+
+
+
+<script src="../js/orders.js"></script>
+
+
+<script>
+
+
+// =====================================================
+// CURRENT USER
+// =====================================================
+
+const currentUser =
+    JSON.parse(
+        localStorage.getItem(
+            "tradehub_current_user"
+        )
+    );
+
+
+if (
+    !currentUser ||
+    currentUser.type !== "business"
+) {
+
+    window.location.href =
+        "login.html";
+
+}
+
+
+// =====================================================
+// CONTAINER
+// =====================================================
+
+const container =
+    document.getElementById(
+        "businessOrdersContainer"
+    );
+
+
+// =====================================================
+// BUSINESS ORDERS
+// =====================================================
+
+const businessOrders =
+    getBusinessOrders(
+        currentUser.id
+    );
+
+
+// =====================================================
+// DISPLAY ORDERS
+// =====================================================
+
+function displayBusinessOrders(
+    status = "All"
+) {
+
+    container.innerHTML = "";
+
+
+    let filteredOrders =
+        businessOrders;
+
+
+    if (status !== "All") {
+
+        filteredOrders =
+            businessOrders.filter(
+                order =>
+                    order.status ===
+                    status
+            );
+
+    }
+
+
+    if (filteredOrders.length === 0) {
+
+        container.innerHTML = `
+
+            <div class="empty-products">
+
+                <div style="font-size:50px;">
+                    📦
+                </div>
+
+                <h2>
+                    No orders found
+                </h2>
+
+                <p>
+                    Orders containing your
+                    products will appear here.
+                </p>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    filteredOrders
+        .slice()
+        .reverse()
+        .forEach(
+            order => {
+
+                // --------------------------------------
+                // ONLY THIS BUSINESS'S ITEMS
+                // --------------------------------------
+
+                const businessItems =
+                    order.items.filter(
+                        item =>
+                            item.businessId ===
+                            currentUser.id
+                    );
+
+
+                const orderTotal =
+                    businessItems.reduce(
+                        (
+                            total,
+                            item
+                        ) =>
+                            total +
+                            (
+                                item.price *
+                                item.quantity
+                            ),
+                        0
+                    );
+
+
+                const card =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                card.className =
+                    "business-order-card";
+
+
+                card.innerHTML = `
+
+                    <div class="business-order-header">
+
+                        <div>
+
+                            <span>
+                                ORDER ID
+                            </span>
+
+                            <strong>
+                                ${order.id}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                CUSTOMER
+                            </span>
+
+                            <strong>
+                                ${order.customerName}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                DATE
+                            </span>
+
+                            <strong>
+                                ${new Date(
+                                    order.createdAt
+                                ).toLocaleDateString()}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                STATUS
+                            </span>
+
+                            <strong
+                                class="order-status">
+
+                                ${order.status}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="business-order-body">
+
+
+                        <h3>
+                            Products
+                        </h3>
+
+
+                        <div class="business-order-items">
+
+                            ${
+                                businessItems
+                                    .map(
+                                        item => `
+
+                                            <div
+                                                class="business-order-item">
+
+                                                <div>
+
+                                                    <strong>
+                                                        ${item.name}
+                                                    </strong>
+
+                                                    <span>
+                                                        ${item.brand}
+                                                    </span>
+
+                                                </div>
+
+
+                                                <span>
+                                                    Qty:
+                                                    ${item.quantity}
+                                                </span>
+
+
+                                                <strong>
+                                                    ₹${item.price *
+                                                    item.quantity}
+                                                </strong>
+
+                                            </div>
+
+                                        `
+                                    )
+                                    .join("")
+                            }
+
+                        </div>
+
+
+                        <div
+                            class="business-order-total">
+
+                            Your Revenue:
+
+                            <strong>
+                                ₹${orderTotal}
+                            </strong>
+
+                        </div>
+
+
+                        <div class="business-delivery-badge">🚚 ${order.deliveryPartner && order.deliveryPartner.name ? `Partner: ${escapeBusinessText(order.deliveryPartner.name)}` : "No delivery partner assigned"}</div>
+
+                        <div
+                            class="business-order-actions">
+
+                            <button
+                                class="secondary-btn"
+                                onclick="viewBusinessOrderDetails('${order.id}')">
+
+                                View Details
+
+                            </button>
+
+
+                            ${
+                                getNextStatus(
+                                    order.status
+                                )
+                                ?
+
+                                `<button
+                                    class="primary-btn"
+                                    onclick="changeOrderStatus(
+                                        '${order.id}'
+                                    )">
+
+                                    ${getNextStatus(
+                                        order.status
+                                    )}
+
+                                </button>`
+
+                                :
+
+                                `<span
+                                    class="order-completed">
+
+                                    ✓ Order Completed
+
+                                </span>`
+
+                            }
+
+                        </div>
+
+                    </div>
+
+                `;
+
+
+                container.appendChild(
+                    card
+                );
+
+            }
+        );
+
+}
+
+
+// =====================================================
+// NEXT STATUS
+// =====================================================
+
+function getNextStatus(
+    currentStatus
+) {
+
+    const statusFlow = {
+
+        "Order Placed":
+            "Confirm Order",
+
+        "Confirmed":
+            "Start Processing",
+
+        "Processing":
+            "Mark as Shipped",
+
+        "Shipped":
+            "Out for Delivery",
+
+        "Out for Delivery":
+            "Mark Delivered",
+
+        "Delivered":
+            null
+
+    };
+
+
+    return statusFlow[
+        currentStatus
+    ];
+
+}
+
+
+// =====================================================
+// CHANGE STATUS
+// =====================================================
+
+function changeOrderStatus(
+    orderId
+) {
+
+    const order =
+        getOrderById(
+            orderId
+        );
+
+
+    if (!order) {
+        return;
+    }
+
+
+    const statusMap = {
+
+        "Order Placed":
+            "Confirmed",
+
+        "Confirmed":
+            "Processing",
+
+        "Processing":
+            "Shipped",
+
+        "Shipped":
+            "Out for Delivery",
+
+        "Out for Delivery":
+            "Delivered"
+
+    };
+
+
+    const nextStatus =
+        statusMap[
+            order.status
+        ];
+
+
+    if (!nextStatus) {
+        return;
+    }
+
+
+    updateOrderStatus(
+        orderId,
+        nextStatus
+    );
+
+    // Persist the same order state for the customer's tracking page.
+    const api = window.TradeHubAPI;
+    if (api && typeof api.saveState === "function") {
+        Promise.resolve(api.saveState("orders", getOrders()))
+            .catch(err => console.warn("Order status sync failed; local update remains saved.", err));
+    }
+
+    // Refresh the business view without forcing a full page reload.
+    displayBusinessOrders(document.querySelector(".order-filter-btn.active")?.dataset.status || "All");
+
+}
+
+
+// =====================================================
+// VIEW ORDER
+// =====================================================
+
+function viewCustomerOrder(
+    orderId
+) {
+
+    window.location.href =
+        `order-details.html?id=${orderId}`;
+
+}
+
+
+// =====================================================
+// BUSINESS-FOCUSED ORDER DETAILS + DELIVERY ASSIGNMENT
+// =====================================================
+function escapeBusinessText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch]));
+}
+
+function viewBusinessOrderDetails(orderId) {
+    const order = getOrderById(orderId);
+    if (!order) { alert("This order could not be found. Refresh the page and try again."); return; }
+    const items = (order.items || []).filter(item => String(item.businessId) === String(currentUser.id));
+    const partner = order.deliveryPartner || {};
+    const backdrop = document.createElement("div");
+    backdrop.className = "business-modal-backdrop";
+    backdrop.id = "businessOrderModalBackdrop";
+    backdrop.innerHTML = `
+      <section class="business-modal" role="dialog" aria-modal="true" aria-labelledby="businessOrderModalTitle">
+        <button class="business-modal-close" type="button" aria-label="Close" onclick="closeBusinessOrderDetails()">&times;</button>
+        <header class="business-modal-header"><span class="section-label">SELLER WORKSPACE · ORDER MANAGEMENT</span>
+        <h2 id="businessOrderModalTitle">Manage customer order</h2>
+        <p class="muted">Order ${escapeBusinessText(order.id)} · Customer: ${escapeBusinessText(order.customerName || "Customer")}</p>
+        <p class="muted">Update fulfillment and delivery details here. Saved updates are shown to the customer in order tracking.</p></header>
+        <div class="business-modal-grid">
+          <div><label>Order status</label><select id="businessModalStatus">
+            ${["Order Placed","Confirmed","Processing","Shipped","Out for Delivery","Delivered","Cancelled"].map(st => `<option ${order.status===st?'selected':''} value="${st}">${st}</option>`).join("")}
+          </select></div>
+          <div><label>Delivery partner name</label><input id="businessPartnerName" value="${escapeBusinessText(partner.name || "")}" placeholder="e.g. Rahul Sharma"></div>
+          <div><label>Phone number</label><input id="businessPartnerPhone" value="${escapeBusinessText(partner.phone || "")}" placeholder="Delivery partner phone" inputmode="tel"></div>
+          <div><label>Vehicle / service</label><input id="businessPartnerVehicle" value="${escapeBusinessText(partner.vehicle || "")}" placeholder="Bike, van, courier service"></div>
+          <div><label>Vehicle number (optional)</label><input id="businessPartnerVehicleNumber" value="${escapeBusinessText(partner.vehicleNumber || "")}" placeholder="Vehicle registration"></div>
+          <div><label>Tracking reference (optional)</label><input id="businessTrackingReference" value="${escapeBusinessText(order.trackingNumber || partner.trackingNumber || "")}" placeholder="Tracking ID"></div>
+          <div class="wide"><label>Delivery note for customer</label><textarea id="businessDeliveryNote" rows="3" placeholder="Expected delivery, pickup instructions, etc.">${escapeBusinessText(order.deliveryNote || "")}</textarea></div>
+        </div>
+        <div class="business-modal-items"><h3>Items sold by your business</h3>
+        <div>${items.map(item => `<p>${escapeBusinessText(item.name || "Product")} <span class="muted">· Qty ${Number(item.quantity)||1}</span> <strong>· ₹${(Number(item.price)||0)*(Number(item.quantity)||1)}</strong></p>`).join("") || "<p class='muted'>No business-specific line items were found.</p>"}</div></div>
+        <p class="business-modal-save-status" id="businessOrderSaveStatus" role="status" aria-live="polite"></p>
+        <div class="business-modal-actions"><button class="secondary-btn" onclick="closeBusinessOrderDetails()">Cancel</button><button class="primary-btn" id="businessOrderSaveButton" onclick="saveBusinessOrderDetails('${String(order.id).replace(/'/g,"\'")}')">Save order updates</button></div>
+      </section>`;
+    backdrop.addEventListener("click", e => { if (e.target === backdrop) closeBusinessOrderDetails(); });
+    document.body.appendChild(backdrop);
+}
+
+function closeBusinessOrderDetails() {
+    document.getElementById("businessOrderModalBackdrop")?.remove();
+}
+
+async function saveBusinessOrderDetails(orderId) {
+    const order = getOrderById(orderId);
+    if (!order) { alert("Order not found."); return; }
+    const status = document.getElementById("businessModalStatus").value;
+    const name = document.getElementById("businessPartnerName").value.trim();
+    const phone = document.getElementById("businessPartnerPhone").value.trim();
+    const vehicle = document.getElementById("businessPartnerVehicle").value.trim();
+    const vehicleNumber = document.getElementById("businessPartnerVehicleNumber").value.trim();
+    const trackingNumber = document.getElementById("businessTrackingReference").value.trim();
+    const deliveryNote = document.getElementById("businessDeliveryNote").value.trim();
+    if ((name || phone || vehicle || vehicleNumber) && !name) { alert("Enter the delivery partner’s name."); return; }
+    if (phone && !/^[+()\d\s.-]{7,20}$/.test(phone)) { alert("Enter a valid delivery partner phone number."); return; }
+    order.status = status;
+    order.updatedAt = new Date().toISOString();
+    order.deliveryNote = deliveryNote;
+    order.trackingNumber = trackingNumber;
+    order.deliveryPartner = name ? { ...(order.deliveryPartner || {}), name, phone, vehicle, vehicleNumber, trackingNumber, assignedAt: (order.deliveryPartner && order.deliveryPartner.assignedAt) || new Date().toISOString(), assignedBy: currentUser.id } : null;
+    const updatedOrders = getOrders().map(existing => String(existing.id) === String(orderId) ? order : existing);
+    const saveButton = document.getElementById("businessOrderSaveButton");
+    const saveStatus = document.getElementById("businessOrderSaveStatus");
+    if (saveButton) { saveButton.disabled = true; saveButton.textContent = "Saving…"; }
+    if (saveStatus) saveStatus.textContent = "Saving order and delivery details…";
+    try {
+      const api = window.TradeHubAPI;
+      if (!api || typeof api.saveState !== "function") throw new Error("The TradeHub API is not available. Refresh the page and sign in again.");
+      await api.saveState("orders", updatedOrders);
+      // Update local state only after the API confirms the write.
+      saveOrders(updatedOrders);
+      if (saveStatus) saveStatus.textContent = "Saved successfully. Customer tracking will use these details.";
+      closeBusinessOrderDetails();
+      displayBusinessOrders(document.querySelector(".order-filter-btn.active")?.dataset.status || "All");
+    } catch (error) {
+      console.error("Unable to persist business order updates:", error);
+      if (saveStatus) saveStatus.textContent = `Could not save: ${error.message || "server error"}. Your changes have not been confirmed.`;
+      if (saveButton) { saveButton.disabled = false; saveButton.textContent = "Retry saving"; }
+    }
+}
+
+// =====================================================
+// FILTERS
+// =====================================================
+
+document
+    .querySelectorAll(
+        ".order-filter-btn"
+    )
+    .forEach(
+        button => {
+
+            button.addEventListener(
+                "click",
+                function() {
+
+                    document
+                        .querySelectorAll(
+                            ".order-filter-btn"
+                        )
+                        .forEach(
+                            btn =>
+                                btn.classList.remove(
+                                    "active"
+                                )
+                        );
+
+
+                    this.classList.add(
+                        "active"
+                    );
+
+
+                    displayBusinessOrders(
+                        this.dataset.status
+                    );
+
+                }
+            );
+
+        }
+    );
+
+
+// =====================================================
+// INITIAL DISPLAY
+// =====================================================
+
+displayBusinessOrders();
+
+</script>
+
+
+</body>
+
+</html>

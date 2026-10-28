@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Markets | TradeHub</title>
+  <link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/platform.css">
+  <style>
+    .market-wrap{max-width:1240px;margin:0 auto;padding:36px 24px 70px}.market-hero{position:relative;overflow:hidden;padding:clamp(28px,5vw,56px);border:1px solid var(--th-border);border-radius:28px;background:radial-gradient(circle at 88% 18%,var(--th-glow),transparent 34%),var(--th-surface)}.market-eyebrow{color:var(--th-accent);font-size:11px;letter-spacing:.2em;font-weight:900}.market-hero h1{margin:12px 0;font-size:clamp(32px,5vw,56px);line-height:1.04;letter-spacing:-.045em}.market-hero p{max-width:670px;color:var(--th-muted);font-size:15px}.market-pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.market-pill{padding:9px 13px;background:var(--th-surface-2);border:1px solid var(--th-border);border-radius:999px;font-size:11px;color:var(--th-muted)}.market-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:28px 0 16px}.market-toolbar h2{font-size:20px;margin:0}.market-controls{display:flex;gap:8px;flex-wrap:wrap}.market-controls input{border:1px solid var(--th-border);border-radius:10px;padding:11px 13px;min-width:210px;background:var(--th-surface);color:var(--th-text)}.market-action{border:1px solid var(--th-border);background:var(--th-surface-2);border-radius:10px;padding:11px 14px;color:var(--th-text);font-weight:800;cursor:pointer}.market-action.primary{background:var(--th-accent);color:#06140f;border-color:var(--th-accent)}.market-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.quote-card{padding:20px;border:1px solid var(--th-border);background:var(--th-surface);border-radius:18px;min-width:0;transition:transform .2s,border-color .2s}.quote-card:hover{transform:translateY(-3px);border-color:var(--th-accent)}.quote-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.quote-symbol{font-weight:900;font-size:14px}.quote-name{font-size:11px;color:var(--th-muted);margin-top:5px;min-height:18px}.quote-price{font-size:27px;font-weight:850;letter-spacing:-.04em;margin-top:18px}.quote-change{font-size:12px;font-weight:800;margin-top:4px}.positive{color:#24c993}.negative{color:#ff7a88}.quote-tag{font-size:9px;letter-spacing:.08em;padding:5px 7px;border-radius:7px;border:1px solid var(--th-border);color:var(--th-muted)}.quote-meta{border-top:1px solid var(--th-border);margin-top:17px;padding-top:12px;font-size:10px;color:var(--th-muted);display:flex;justify-content:space-between;gap:5px}.market-status{min-height:24px;color:var(--th-muted);font-size:12px;margin:10px 0}.market-disclaimer{margin-top:20px;padding:16px;border:1px solid var(--th-border);background:var(--th-surface);border-radius:14px;color:var(--th-muted);font-size:11px;line-height:1.7}.market-error{color:#ff7a88}.market-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--th-muted);font-size:11px;margin-top:20px}
+    @media(max-width:900px){.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.market-wrap{padding:20px 13px 48px}.market-grid{grid-template-columns:1fr}.market-controls{width:100%}.market-controls input{flex:1;min-width:0}.quote-price{font-size:24px}}
+  </style>
+</head>
+<body>
+<script src="../js/platform.js"></script>
+<main class="market-wrap th-enter">
+  <section class="market-hero"><div class="market-eyebrow">MARKET INTELLIGENCE · PROVIDER DATA</div><h1>Markets move.<br><span style="color:var(--th-accent)">Stay one step ahead.</span></h1><p>Follow a concise watchlist of global and Indian equities. Quotes are fetched by the TradeHub backend from a market-data provider and refreshed automatically.</p><div class="market-pills"><span class="market-pill">● Provider-backed quotes</span><span class="market-pill">↻ Refreshes every 30 seconds</span><span class="market-pill">₹ INR + provider currencies</span></div></section>
+  <div class="market-toolbar"><div><h2>Watchlist</h2><div class="market-status" id="marketStatus" aria-live="polite">Connecting to the market-data provider…</div></div><div class="market-controls"><input id="symbolInput" type="text" placeholder="Add symbols e.g. AMZN, INFY.NS" aria-label="Stock symbols"><button id="addSymbols" type="button" class="market-action">Add symbols</button><button id="refreshQuotes" type="button" class="market-action primary">↻ Refresh quotes</button></div></div>
+  <section class="market-grid" id="quoteGrid" aria-live="polite"></section>
+  <section class="market-disclaimer"><strong>Market-data note.</strong> Quotes are supplied by an external provider and can be delayed, unavailable, or subject to provider limits. This page is informational, not investment advice. TradeHub does not execute stock trades. In the default no-key setup, TradeHub tries Yahoo Finance chart data. If a symbol cannot be fetched, the card is marked <strong>DEMO · NOT LIVE</strong> and displays synthetic sample values. Configuring <code>FINNHUB_API_KEY</code> tries Finnhub first. The provider timestamp is shown when available.</section>
+  <div class="market-foot"><span id="marketProvider">Market provider: loading…</span><span id="lastFetched">Not refreshed yet</span></div>
+</main>
+<script>
+(() => {
+  const defaults = ['AAPL','MSFT','NVDA','TSLA','RELIANCE.NS','TCS.NS','INFY.NS','^NSEI','GOOGL'];
+  let symbols = [...defaults]; let timer = null; let refreshing = false;
+  const grid = document.getElementById('quoteGrid'); const status = document.getElementById('marketStatus');
+  const formatPrice = q => Number.isFinite(q.price) ? `${q.currency === 'INR' ? '₹' : q.currency === 'USD' ? '$' : (q.currency ? `${q.currency} ` : '')}${q.price.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}` : 'Unavailable';
+  const escape = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function render(quotes) {
+    grid.innerHTML = quotes.map(q => {
+      const good = Number.isFinite(q.price); const positive = Number(q.change) >= 0; const demo = q.demo === true; const pct = Number.isFinite(q.changePercent) ? `${positive ? '+' : ''}${q.changePercent.toFixed(2)}%` : '—';
+      const change = Number.isFinite(q.change) ? `${positive ? '+' : ''}${q.change.toFixed(2)} (${pct})` : (q.error || 'Change unavailable');
+      return `<article class="quote-card"><div class="quote-top"><span class="quote-symbol">${escape(q.symbol)}</span><span class="quote-tag" style="${demo?'border-color:#e8a23a;color:#e8a23a;':''}">${escape(q.marketState || (good?'QUOTE':'ERROR'))}</span></div><div class="quote-name">${escape(q.name || q.symbol)}${q.exchange ? ` · ${escape(q.exchange)}` : ''}</div><div class="quote-price">${formatPrice(q)}</div><div class="quote-change ${good?(positive?'positive':'negative'):'market-error'}">${escape(change)}</div><div class="quote-meta"><span>${escape(q.provider || 'TradeHub API')}${demo?' · SYNTHETIC':''}</span><span>${q.marketTime ? new Date(q.marketTime).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : 'Time unavailable'}</span></div></article>`;
+    }).join('');
+  }
+  async function refresh() {
+    if (refreshing) return; refreshing = true; document.getElementById('refreshQuotes').disabled = true; status.textContent = 'Fetching provider quotes…'; status.classList.remove('market-error');
+    try {
+      const response = await window.TradeHubAPI.getQuotes(symbols);
+      const quotes = response.data || []; render(quotes);
+      const successCount = quotes.filter(q => Number.isFinite(q.price)).length;
+      const demoCount = quotes.filter(q => q.demo === true).length;
+      status.textContent = `${successCount} of ${quotes.length} symbols have values · ${demoCount ? `${demoCount} DEMO fallback(s) — not live` : 'live provider data'}`;
+      if (!successCount) status.classList.add('market-error');
+      document.getElementById('marketProvider').textContent = `Market provider: ${response.provider || 'provider-selected by backend'}`;
+      document.getElementById('lastFetched').textContent = `Fetched ${new Date(response.fetchedAt || Date.now()).toLocaleTimeString()}`;
+    } catch (error) { status.textContent = error.message; status.classList.add('market-error'); }
+    finally { refreshing = false; document.getElementById('refreshQuotes').disabled = false; }
+  }
+  document.getElementById('refreshQuotes').addEventListener('click', refresh);
+  document.getElementById('addSymbols').addEventListener('click', () => {
+    const value = document.getElementById('symbolInput').value.trim().toUpperCase();
+    const values = value.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
+    const valid = values.filter(s => /^[A-Z0-9^=.-]{1,24}$/.test(s));
+    if (!valid.length) { status.textContent = 'Enter one or more valid symbols, such as MSFT or RELIANCE.NS.'; status.classList.add('market-error'); return; }
+    symbols = [...new Set([...symbols, ...valid])].slice(0,12); document.getElementById('symbolInput').value = ''; refresh();
+  });
+  document.getElementById('symbolInput').addEventListener('keydown', event => { if (event.key === 'Enter') document.getElementById('addSymbols').click(); });
+  refresh(); timer = setInterval(refresh, 30000); window.addEventListener('pagehide', () => clearInterval(timer));
+})();
+</script>
+</body></html>
