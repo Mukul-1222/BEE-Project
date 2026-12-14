@@ -1,0 +1,14 @@
+{
+  "name": "tradehub-complete",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unified TradeHub marketplace frontend and Express/MongoDB API",
+  "scripts": {
+    "setup": "npm --prefix backend install",
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "create-admin": "npm --prefix backend run create-admin",
+    "check": "node scripts/check-project.cjs",
+    "test": "node scripts/test-marketplace.cjs && node scripts/check-project.cjs"
+  }
+}

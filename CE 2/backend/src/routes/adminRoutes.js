@@ -1,0 +1,13 @@
+const express = require('express');
+const authenticate = require('../middleware/authMiddleware');
+const authorizeRoles = require('../middleware/roleMiddleware');
+const c = require('../controllers/adminController');
+const router = express.Router();
+router.use(authenticate, authorizeRoles('ADMIN'));
+router.get('/overview', c.overview);
+router.get('/users', c.listUsers);
+router.patch('/users/:id', c.updateUser);
+router.delete('/users/:id', c.deleteUser);
+router.get('/products', c.listProducts);
+router.delete('/products/:id', c.deleteProduct);
+module.exports = router;
