@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Express Application Setup & Route Registration
+ * Configures CORS, JSON parsing, static frontend serving, and API route mounts.
+ */
+
+
 const express = require('express');
 const cors = require('cors');
 const path = require('node:path');
