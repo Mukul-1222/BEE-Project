@@ -232,3 +232,11 @@ This project is developed for educational and development purposes.
 ---
 
 **TradeHub — One Platform. Multiple Marketplaces. Endless Possibilities.**
+
+
+## Team Deliverables
+- **CE 1:** Core UI & Static Marketplace Prototype
+- **CE 2 (`Himanshu2-two`):** Unified Express/MongoDB Backend, Authentication, State Sync & Integrations
+- **Final:** End-to-End Testing & Production Deployment
+
+  
