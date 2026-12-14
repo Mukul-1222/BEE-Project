@@ -1,3 +1,8 @@
+/**
+ * @fileoverview TradeHub Backend Entry Point (CE 2)
+ * Initializes MongoDB connection, Express server, and graceful shutdown handlers.
+ */
+
 require('dotenv').config();
 const app = require('./app');
 const connectDatabase = require('./config/database');
