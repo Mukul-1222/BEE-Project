@@ -1,4 +1,8 @@
-/* TradeHub auth: all credentials are handled by the backend; passwords never enter localStorage. */
+/**
+ * @fileoverview Frontend Authentication & Session Handler
+ * Manages user login, registration, JWT token storage, and role-based access redirects.
+ */
+
 (function () {
   'use strict';
   const api = window.TradeHubAPI;
