@@ -1,4 +1,8 @@
-/* TradeHub shared shell: navigation, themes, REST client, legacy state sync. */
+/**
+ * @fileoverview TradeHub Frontend State & API Synchronization Adapter
+ * Bridges legacy browser storage workflows with authenticated /api/state endpoints.
+ */
+
 (function () {
   'use strict';
 
