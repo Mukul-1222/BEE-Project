@@ -1,109 +1,536 @@
-# TradeHub — Unified Marketplace + Backend
+# TradeHub — Full-Stack B2B & C2C Marketplace
 
-TradeHub brings together the full original multi-page marketplace frontend and the Express/MongoDB backend. It retains the original B2B, B2C and C2C marketplace pages, cart, orders, wishlist, inventory, coupons, messaging, business verification, logistics workflows and customer/business dashboards, with one shared navbar and cross-page theme selector.
+**Buy · Sell · Trade**
 
-## Architecture
+TradeHub is a full-stack marketplace platform built with **React, Vite, Node.js, Express.js, and MongoDB**. It brings customers, businesses, and administrators together in one platform to discover products, manage inventory, purchase goods, communicate, and coordinate logistics.
 
-- `frontend/` — original static pages/assets/scripts plus the shared responsive navbar/theme shell, Live Markets page, and Admin dashboard.
-- `backend/` — Express API, MongoDB models, JWT authentication, role-protected Admin APIs, persistent legacy state adapter, quote/geocoding services and payment integration routes.
-- API + frontend are served from the same origin by Express at `http://localhost:5000`.
+The platform supports both **B2B (Business-to-Business)** and **C2C (Customer-to-Customer)** marketplace workflows, alongside live market information and logistics services.
 
-## Requirements
+---
 
-- Node.js 20+ (Node 22+ recommended)
-- MongoDB locally or a MongoDB Atlas connection string
-- Internet access for Google Identity/Maps, Razorpay Checkout and third-party quote/geocoding providers when configured
+## Key Features
 
-## Run locally
+### 1. Customer Marketplace
+- Browse products across different categories.
+- Search and filter products.
+- View detailed product information.
+- Add products to cart and wishlist.
+- Manage shopping cart and checkout.
+- View order history and order details.
+- Discover pre-owned products.
+- Buy and sell products through the marketplace.
+- Manage customer profile and account information.
 
-1. Copy `backend/.env.example` to `backend/.env`.
-2. Set `MONGO_URI` and a long random `JWT_SECRET`. Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` for the first Admin account. Do not commit `.env`.
-3. Install dependencies with `npm run setup` from this folder.
-4. Create or promote the initial Admin account with `npm run create-admin`.
-5. Start the site with `npm start` and open `http://localhost:5000`.
+### 2. Business Dashboard
+- Dedicated business dashboard.
+- Create, edit, and manage product listings.
+- Manage inventory and stock information.
+- Track customer orders.
+- Manage business coupons.
+- Submit business verification requests.
+- Access business-related marketplace features.
 
-The API health endpoint is `http://localhost:5000/api/health`. The backend must be running for account login/registration, synced marketplace state, Admin controls and payment order creation. Don't open pages via `file://` if you expect APIs to work.
+### 3. Admin Console
+- Protected administrator dashboard.
+- View marketplace statistics.
+- Manage registered users.
+- Update user account information.
+- Remove inappropriate or unwanted products.
+- Manage marketplace administration.
+- Review business accounts and verification-related information.
 
-## Verification checks
+### 4. Logistics Management
+- Browse available logistics services.
+- List logistics services.
+- View logistics details.
+- Create and manage logistics bookings.
+- Track booking information.
+- View individual booking details.
 
-Run `npm test` from the project root to check marketplace statistics rules and syntax-check backend/frontend JavaScript and inline scripts across the HTML pages. These checks do not start MongoDB or prove every end-to-end browser flow. The Admin dashboard now includes protected account and product deletion actions; destructive actions require confirmation and the backend prevents deleting the current Admin or the last active Admin. After configuring `backend/.env`, run the app locally and test login, each role dashboard, product CRUD, orders, and demo checkout. Full provider-level Google and Razorpay checks require credentials issued by those providers.
+### 5. Messaging System
+- Customer and business communication.
+- Marketplace messaging workflows.
+- Conversation management.
 
-## Integrations
+### 6. Live Markets
+- Access market quote information.
+- View supported financial market data.
+- Explore market-related information.
+- Provider fallback support when live market credentials are unavailable.
 
-### Authentication
+### 7. Authentication & Security
+- User registration and login.
+- JWT-based authentication.
+- Password hashing using bcrypt.
+- Role-based authorization.
+- Protected Admin APIs.
+- Google sign-in integration support.
+- User profile management.
 
-Email/password registration and login call `/api/auth/register` and `/api/auth/login`. Passwords are bcrypt-hashed on the server and JWTs are stored in browser local storage. The public registration path allows `CUSTOMER` and `BUSINESS`; it never allows creating an `ADMIN`. Admins are provisioned through `npm run create-admin`. `/api/auth/me` and `/api/auth/profile` are protected.
+### 8. User Interface
+- React-based single-page application.
+- Responsive marketplace interface.
+- Dark theme support and theme selection.
+- Reusable React components.
+- Dedicated navigation and dashboard experiences.
+- Product cards with corrected image and information layout.
 
-Google sign-in is real Google Identity Services with backend credential verification. Set `GOOGLE_CLIENT_ID` to a Google OAuth **Web application** client ID, enable the Google Identity Services flow and add the local/production origin to authorised JavaScript origins. Leave it blank to disable the Google button's real sign-in and show setup guidance.
+---
 
-### Google Maps and delivery geocoding
+## Technology Stack
 
-Set `GOOGLE_MAPS_API_KEY`, enable the Maps JavaScript API and Geocoding API, and restrict the key to allowed websites/APIs. Delivery geocoding uses `/api/maps/geocode`; if no Google key is set, it falls back to OpenStreetMap/Nominatim and the existing Leaflet map remains usable. Do not use an unrestricted key in production.
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19 |
+| Build Tool | Vite 6 |
+| Routing | React Router 7 |
+| Styling | CSS, CSS Modules |
+| Backend | Node.js |
+| Server Framework | Express.js 5 |
+| Database | MongoDB |
+| ODM | Mongoose |
+| Authentication | JWT |
+| Password Security | bcryptjs |
+| API Communication | Fetch / REST APIs |
+| File Upload Handling | Multer |
+| External Integrations | Google APIs, Finnhub, Yahoo Finance, Razorpay |
 
-### Live market quotes
+---
 
-Open **Live Markets** from the shared navbar. Quotes load from `/api/market/quotes` and refresh every 30 seconds. When `FINNHUB_API_KEY` is set the backend uses Finnhub; otherwise it attempts Yahoo Finance chart data without an API key. Free providers may throttle requests, delay quotes, or not cover every symbol. If the provider fails, the API may return a synthetic fallback marked `DEMO · NOT LIVE`; never treat those demo numbers as current market prices. This is informational market data only, not a stock-trading or brokerage integration.
+## Project Architecture
 
-### Razorpay test checkout
+TradeHub uses a separated frontend and backend architecture.
 
-Checkout creates a server-side payment order and verifies the HMAC signature after checkout. To use the hosted Razorpay test checkout, add **test credentials only** (`RAZORPAY_KEY_ID=rzp_test_...` and `RAZORPAY_KEY_SECRET=...`). The backend intentionally ignores live `rzp_live_` keys so this project cannot accidentally create live-charge checkouts. With no valid test keys, checkout uses an explicitly labelled demo sandbox flow; no money is charged. Test mode still needs the Razorpay Checkout script to be reachable in the browser.
+```text
+TradeHub/
+│
+├── frontend-react/
+│   ├── public/
+│   │   └── compat/
+│   │       └── js/
+│   │
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── styles/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   │
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+│
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── scripts/
+│   │   ├── validators/
+│   │   ├── app.js
+│   │   └── server.js
+│   │
+│   ├── .env.example
+│   └── package.json
+│
+├── scripts/
+│   ├── test-marketplace.cjs
+│   ├── test-react-workflows.cjs
+│   ├── check-project.cjs
+│   ├── check-react-migration.cjs
+│   └── check-react-integration.cjs
+│
+├── package.json
+├── .gitignore
+└── README.md
+```
 
-## Roles and dashboards
+**Architecture notes:**
+- `frontend-react/` contains the React application and its styles.
+- `backend/` contains the Express API and MongoDB integration.
+- `scripts/` contains automated project and integration checks.
+- The old standalone HTML/CSS frontend has been removed.
+- All 29 application routes are rendered through React.
+- The compatibility JavaScript layer preserves existing marketplace workflow helpers; it does not render legacy HTML pages.
 
-- **Customer** — shopping, cart/checkout, orders, wishlist, messages, C2C listing and logistics booking.
-- **Business** — product listing/editing, business orders, inventory, coupons, messaging, logistics listings, and submission of business verification details.
-- **Admin** — server-protected dashboard with account search, role changes, activation/deactivation, account deletion (with owned marketplace records cleanup), product moderation/deletion, business-verification approve/reject controls, and platform activity counts.
+---
 
-Admin API endpoints require a valid JWT for a user whose database role is `ADMIN`. UI hiding alone is not used as security.
+## Installation & Setup
 
-## Data persistence notes
+### Prerequisites
 
-The legacy frontend used browser-local arrays. `frontend/js/platform.js` now synchronizes supported legacy collections through authenticated `/api/state` endpoints to retain compatibility with its existing synchronous page modules. Carts and wishlists are per-account; products, coupons, reviews and logistics listings are shared marketplace state; order/conversation/booking data is filtered to related participants. The adapter preserves the legacy data shape, so it is not a substitute for a full normalized commerce data model. For production, replace it incrementally with transactional Product/Order/Payment/Conversation collections, server-side stock reservation, inventory locking, server-calculated totals, rate limiting, CSRF/session policy as applicable, audit logging and formal access-control tests.
+Install the following before running the project:
 
-State endpoint details: `GET /api/state`, `PUT /api/state/:key`, and `DELETE /api/state/:key` require JWT authentication. The payload limit is 7 MB per stored state. The client keeps local interaction responsiveness but attempts immediate background persistence; run with MongoDB for durable shared state.
+- Node.js 20 or higher (Node.js 22+ recommended).
+- npm.
+- MongoDB Community Server or MongoDB Atlas.
+- Git (optional).
 
-## Quality and security notes
+### 1. Clone the Repository
 
-- No uploaded `.env` was carried into the package. Configure secrets locally from `backend/.env.example`.
-- Use HTTPS, restricted Google keys, strong JWT/Admin credentials, and a production database configuration before deployment.
-- The existing legacy frontend has many inline scripts and synchronous browser-storage interactions. They were preserved to avoid removing working pages; not every legacy feature has been rewritten as a normalized REST resource, and external integrations require your own API credentials/allowed origins.
-- A successful code/build check cannot prove external providers are configured in your account. Verify Google OAuth origins, Maps APIs, Finnhub quotas, and Razorpay test checkout in your own environment.
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd TradeHub-Complete
+```
 
+Replace the repository URL with your actual GitHub repository URL.
 
-## Demo integrations and dashboard counts
+### 2. Configure Environment Variables
 
-TradeHub does not ship fake Google, Maps, Finnhub, or Razorpay provider credentials. Those credentials are issued to an account owner by each service and cannot be safely invented. With keys absent:
+Create a `.env` file inside the `backend/` directory.
 
-- **Razorpay:** checkout uses a server-created TradeHub demo order and no money is charged. Add `rzp_test_` credentials to test Razorpay Checkout itself.
-- **Maps:** geocoding uses OpenStreetMap/Nominatim and the map view falls back to OpenStreetMap. This is usable in local demo mode without a Google key.
-- **Market quotes:** the backend first attempts provider data (Yahoo Finance when no Finnhub key is present). Any unavailable symbols fall back to synthetic values clearly tagged `DEMO · NOT LIVE`; they must never be treated as prices for decisions.
-- **Google sign-in:** disabled until a real Google OAuth web client ID is configured. Email/password login remains available. Fake client IDs do not enable Google sign-in.
+Copy the example configuration:
 
-The home-page statistics now come from `/api/public/stats`, not leftover localStorage data. Customer and business totals reflect actual active backend accounts; the public business total counts verified accounts only. A product is counted only when it is available, has valid listing fields, and belongs to a real active customer/business account (business listings also need verification). This prevents orphaned records left by an earlier frontend-only session from appearing as live marketplace totals.
+**Windows PowerShell:**
 
+```powershell
+Copy-Item backend/.env.example backend/.env
+```
 
-### Run local consistency checks
+Configure the following variables:
 
-Run `npm test` from the project root. This checks marketplace count rules (including orphaned local-cache entries) and parses every JavaScript file and inline page script. It does not replace live API tests requiring MongoDB/provider accounts.
+```env
+PORT=5000
 
-## Marketplace persistence and publishing notes
+MONGO_URI=mongodb://127.0.0.1:27017/tradehub
 
-- Products and logistics records are persisted through the authenticated `/api/state/:key` API into MongoDB (including MongoDB Atlas when `MONGO_URI` points to Atlas).
-- Product creation waits for the API write to complete before navigating to the marketplace, so the browser does not leave before the write is attempted.
-- Business listings may appear while verification is pending; the verification status remains visible as a trust signal and does not silently hide newly added inventory.
-- Homepage business totals count active business accounts, not only verified businesses. Product totals count valid, active, in-stock listings.
-- Admin account deletion removes the account's associated shared marketplace, order, review, and logistics records as well as account-scoped legacy state.
-- Google sign-in still requires a real Google OAuth client ID and the authorized origin configured in Google Cloud. The CSS updates improve the host/button presentation but do not replace provider credentials.
+JWT_SECRET=your_long_random_secret
 
-### Marketplace publishing reliability fix
+ADMIN_NAME=TradeHub Admin
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=your_strong_admin_password
 
-New business listings are now stamped by the authenticated backend with the business account's MongoDB user ID and email when first persisted. The add-product page then reloads the canonical `/api/state` product list and confirms that the new listing was returned before reporting success. This avoids publishing a listing under a stale browser-only user ID, which caused the backend's ownership validation to hide it from marketplace results.
+GOOGLE_CLIENT_ID=
+GOOGLE_MAPS_API_KEY=
 
-## Marketplace persistence and Atlas troubleshooting (2026-10-27)
+FINNHUB_API_KEY=
 
-- The public Marketplace now loads its listings from `GET /api/marketplace/products`, which reads the canonical products document from MongoDB and applies account, status, price, and stock validation.
-- Business product writes are normalized to the authenticated MongoDB user ID/email. Matching orphaned listings are repaired only when no valid seller account owns them; existing products belonging to another valid seller are not reassigned.
-- Inventory and Marketplace wait for the shared state synchronization before rendering, preventing a stale browser cache from making a product appear only in Inventory.
-- The Admin products API is `GET /api/admin/products` and is registered before the general integration routes. `/api/health` includes a build marker: `2026-10-27-marketplace-persistence-fix`.
-- If Admin shows `API endpoint not found`, the process serving port 5000 is likely an older build. Stop it and restart from this project's root with `npm start`, then verify `http://localhost:5000/api/health` shows the build marker above.
-- The submitted `backend/.env` configured Atlas host `tradehub.fo50loo.mongodb.net` and database `TradeHub`. This distributable intentionally excludes `.env` and `node_modules`; copy your private `backend/.env` into this project to use the same credentials. The example file contains a placeholder username/password only.
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+
+CORS_ORIGIN=
+```
+
+**Important:** Never upload your actual `.env` file or production credentials to GitHub.
+
+### 3. Install Dependencies
+
+Run this command from the project root:
+
+```bash
+npm run setup
+```
+
+This installs dependencies for both the backend and React frontend.
+
+### 4. Create the Administrator Account
+
+```bash
+npm run create-admin
+```
+
+This creates or promotes the configured initial administrator account.
+
+### 5. Start the Backend
+
+Open the first terminal:
+
+```bash
+npm run dev
+```
+
+The backend runs at:
+
+```text
+http://localhost:5000
+```
+
+### 6. Start the React Frontend
+
+Open another terminal in the project root:
+
+```bash
+npm run dev:frontend
+```
+
+The frontend runs at:
+
+```text
+http://localhost:5173
+```
+
+Open the application:
+
+**http://localhost:5173**
+
+### 7. Verify Backend Connectivity
+
+Open:
+
+```text
+http://localhost:5000/api/health
+```
+
+The API should return a successful health response.
+
+---
+
+## API Integration
+
+The React frontend communicates with the Express backend through REST API endpoints.
+
+During development, Vite proxies `/api` requests to the backend running on port 5000.
+
+In production, Express serves the built React application and API from the same server.
+
+### Main API Groups
+
+| Endpoint | Purpose |
+|---|---|
+| `/api/health` | Backend health check |
+| `/api/config/public` | Public integration configuration |
+| `/api/public/stats` | Public marketplace statistics |
+| `/api/marketplace/products` | Public marketplace products |
+| `/api/auth/register` | User registration |
+| `/api/auth/login` | User login |
+| `/api/auth/me` | Current authenticated user |
+| `/api/auth/profile` | Update user profile |
+| `/api/state` | Authenticated application state |
+| `/api/admin/overview` | Admin dashboard overview |
+| `/api/admin/users` | Admin user management |
+| `/api/admin/products` | Admin product management |
+| `/api/market/quotes` | Market quote information |
+| `/api/maps/geocode` | Geocoding service |
+| `/api/payments/create-order` | Create payment order |
+| `/api/payments/verify` | Verify payment |
+
+Protected endpoints require a valid JWT and appropriate permissions.
+
+---
+
+## User Roles
+
+### Customer
+- Browse and search products.
+- Purchase products.
+- Manage cart and wishlist.
+- View orders.
+- Communicate with businesses.
+- Access logistics services.
+- Manage customer account.
+
+### Business
+- Manage product listings.
+- Update inventory.
+- Manage orders.
+- Create coupons.
+- Submit verification requests.
+- Access business dashboard features.
+
+### Administrator
+- Access the protected Admin Console.
+- Manage users.
+- Manage marketplace products.
+- View platform statistics.
+- Perform administrative operations.
+
+Administrator access is enforced through backend authentication and role-based authorization, not merely frontend visibility.
+
+---
+
+## External Integrations
+
+### Google Identity Services
+Supports Google sign-in when a valid OAuth client ID is configured.
+
+Set:
+
+```env
+GOOGLE_CLIENT_ID=your_google_client_id
+```
+
+### Google Maps
+Google Maps/geocoding integration can be enabled with:
+
+```env
+GOOGLE_MAPS_API_KEY=your_google_maps_api_key
+```
+
+An OpenStreetMap fallback is available when Google Maps credentials are not configured.
+
+### Financial Market Data
+TradeHub supports:
+- Finnhub API.
+- Yahoo Finance chart data fallback.
+
+Configure:
+
+```env
+FINNHUB_API_KEY=your_finnhub_api_key
+```
+
+Fallback or demo market data must not be mistaken for verified live quotes.
+
+### Razorpay
+Payment integration supports Razorpay test credentials.
+
+```env
+RAZORPAY_KEY_ID=rzp_test_your_key
+RAZORPAY_KEY_SECRET=your_test_secret
+```
+
+Without valid test credentials, the application uses its labelled demo checkout flow. The demo flow does not charge money.
+
+---
+
+## Production Build & Deployment
+
+### Build React Frontend
+
+From the project root:
+
+```bash
+npm run build
+```
+
+Vite generates the production build inside:
+
+```text
+frontend-react/dist/
+```
+
+### Start Production Server
+
+```bash
+npm start
+```
+
+The root start command builds the React application and starts the Express backend.
+
+Express serves the React production build and API from the same server.
+
+Default production address:
+
+```text
+http://localhost:5000
+```
+
+For deployment, configure:
+- Production MongoDB connection.
+- Secure JWT secret.
+- Environment variables.
+- Allowed CORS origins if using separate origins.
+- HTTPS.
+- Valid third-party API credentials where required.
+
+---
+
+## Testing & Verification
+
+TradeHub includes automated project checks.
+
+Run the complete automated test suite:
+
+```bash
+npm test
+```
+
+This executes:
+
+1. Marketplace regression tests.
+2. React workflow tests.
+3. Project consistency checks.
+4. React migration checks.
+5. React-backend integration contract checks.
+
+Run individual checks:
+
+```bash
+npm run check
+```
+
+```bash
+npm run check:integration
+```
+
+Run the production build:
+
+```bash
+npm run build
+```
+
+Automated tests verify application contracts and selected workflows. External integrations, database connectivity, payment-provider configuration, and deployment behavior should also be tested in their actual runtime environments.
+
+---
+
+## Security Considerations
+
+- Passwords are hashed using bcryptjs.
+- Authentication uses JWT.
+- Protected APIs require authentication.
+- Administrative endpoints enforce role-based authorization.
+- Environment variables are used for sensitive configuration.
+- `.env` files should never be committed.
+- Production deployments should use HTTPS.
+- API keys should be restricted appropriately.
+- Production payment credentials should be configured securely.
+
+---
+
+## Current Architecture Notes
+
+The application retains a compatibility state adapter backed by MongoDB's `LegacyState` model for several existing marketplace workflows.
+
+This preserves compatibility with the established application data model. A future production-hardening phase could migrate these workflows into dedicated transactional resources for products, orders, payments, conversations, and inventory.
+
+Payment-provider credentials, Google services, MongoDB, and production hosting must be configured independently.
+
+---
+
+## Future Improvements
+
+Potential areas for further development:
+
+- Dedicated transactional Product and Order models.
+- Inventory reservation and stock consistency.
+- Server-side pricing and checkout validation.
+- Production payment webhook handling.
+- Advanced marketplace analytics.
+- Product recommendations.
+- Enhanced notification system.
+- Automated end-to-end browser testing.
+- Improved deployment monitoring.
+
+---
+
+## Project Information
+
+**Project:** TradeHub
+
+**Category:** Full-Stack B2B & C2C Marketplace
+
+**Frontend:** React 19 + Vite
+
+**Backend:** Node.js + Express.js
+
+**Database:** MongoDB
+
+**Architecture:** React SPA + REST API
+
+**Authentication:** JWT + bcryptjs
+
+**Status:** React frontend migration and marketplace UI patch prepared; runtime production verification depends on the configured environment.
+
+---
+
+## License
+
+This project is developed for educational and portfolio purposes.
+
+Add an appropriate license file before distributing the project publicly.
+
+---
+
+**TradeHub — Buy. Sell. Trade.**

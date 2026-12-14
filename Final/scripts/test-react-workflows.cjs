@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const root=path.resolve(__dirname,'..');
+const stateSource=fs.readFileSync(path.join(root,'backend/src/controllers/stateController.js'),'utf8');
+const sandbox={module:{exports:{}},exports:{},require:(name)=>{
+  if(name.includes('models/')) return {};
+  if(name.includes('utils/marketplace')) return {indexUsers(){},productHasOwnerAccount(){return true;},prepareBusinessProductsForWrite(){return {existing:[],incoming:[]};}};
+  throw new Error(`Unexpected dependency ${name}`);
+},console,Set,Map,Object,Array,String,Error,JSON};
+vm.runInNewContext(stateSource,sandbox,{filename:'stateController.js'});
+const ownership=sandbox.module.exports;
+const renter={_id:'renter-1',id:'renter-1',email:'renter@example.test',role:'CUSTOMER'};
+const seller={_id:'seller-1',id:'seller-1',email:'seller@example.test',role:'CUSTOMER'};
+const businessA={_id:'business-a',id:'business-a',email:'a@example.test',role:'BUSINESS'};
+const businessB={_id:'business-b',id:'business-b',email:'b@example.test',role:'BUSINESS'};
+assert.equal(ownership.relatedTo({renterId:'renter-1',providerId:'provider-1'},renter,'logistics_bookings'),true,'renter must receive their logistics booking');
+assert.equal(ownership.relatedTo({renterId:'other',providerId:'renter-1'},renter,'logistics_bookings'),true,'provider must receive their logistics booking');
+assert.equal(ownership.relatedTo({type:'customer-customer',sellerCustomerId:'seller-1',buyerCustomerId:'buyer-1'},seller,'conversations'),true,'C2C seller must receive conversation');
+assert.equal(ownership.relatedTo({type:'customer-customer',sellerCustomerId:'seller-1',buyerCustomerId:'renter-1'},renter,'conversations'),true,'C2C buyer must receive conversation');
+assert.equal(ownership.relatedTo({type:'business-business',senderBusinessId:'business-a',targetBusinessId:'business-b'},businessA,'conversations'),true,'B2B sender must receive conversation');
+assert.equal(ownership.relatedTo({type:'business-business',senderBusinessId:'business-a',targetBusinessId:'business-b'},businessB,'conversations'),true,'B2B recipient must receive conversation');
+assert.equal(ownership.relatedTo({renterId:'other',providerId:'other'},renter,'logistics_bookings'),false,'unrelated renter must not receive booking');
+
+const storage=new Map();
+const localStorage={getItem:key=>storage.has(key)?storage.get(key):null,setItem:(key,value)=>storage.set(key,String(value)),removeItem:key=>storage.delete(key)};
+const workflow={localStorage,console,Date,Math,JSON,String,Number,Array,Object,Boolean,Set,Map,Promise,FileReader:function(){}};
+vm.createContext(workflow);
+vm.runInContext(fs.readFileSync(path.join(root,'frontend-react/public/compat/js/orders.js'),'utf8'),workflow,{filename:'orders.js'});
+vm.runInContext(fs.readFileSync(path.join(root,'frontend-react/public/compat/js/reviews.js'),'utf8'),workflow,{filename:'reviews.js'});
+const orders=[{id:'order-1',customerId:'buyer-1',status:'delivered',items:[{productId:'biz_123',sourceType:'business',businessId:'business-a',quantity:2},{productId:'used_456',sourceType:'customer',sellerId:'seller-1',quantity:1}]}];
+localStorage.setItem('tradehub_orders',JSON.stringify(orders));
+localStorage.setItem('tradehub_reviews','[]');
+assert.equal(workflow.canCustomerReviewProduct('buyer-1','biz_123'),true,'verified purchase must match string product IDs');
+const review=workflow.addProductReview({id:'buyer-1',type:'customer',name:'Buyer'},{id:'biz_123',name:'Product',image:''},5,'Works as described',[]);
+assert.equal(review.success,true,'delivered customer should be able to review purchased product');
+assert.equal(workflow.getProductReviews('biz_123').length,1,'review lookup must match non-numeric product ID');
+assert.equal(workflow.addProductReview({id:'buyer-1',type:'customer',name:'Buyer'},{id:'biz_123',name:'Product'},4,'Duplicate review',[]).success,false,'duplicate reviews must be rejected');
+assert.equal(workflow.canCustomerUpdateSaleStatus('seller-1','order-1'),true,'C2C seller must be allowed to update their sale');
+assert.equal(workflow.updateCustomerSaleStatus('seller-1','order-1','confirmed'),true,'valid sale status update must work');
+assert.equal(workflow.getOrderById('order-1').status,'confirmed','sale status must persist to local order state');
+assert.equal(workflow.updateCustomerSaleStatus('someone-else','order-1','delivered'),false,'unrelated user must not update the sale');
+console.log('State/workflow behavior tests passed: renter/provider booking ownership, C2C/B2B conversation ownership, string product IDs, verified reviews, duplicate review prevention and C2C sale status authorization.');

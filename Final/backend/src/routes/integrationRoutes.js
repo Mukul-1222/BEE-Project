@@ -1,0 +1,12 @@
+const express = require('express');
+const authenticate = require('../middleware/authMiddleware');
+const c = require('../controllers/integrationsController');
+const router = express.Router();
+router.get('/config', c.publicConfig);
+router.post('/auth/google', c.verifyGoogleCredential);
+router.get('/directory/businesses', authenticate, c.listBusinesses);
+router.get('/market/quotes', c.getQuotes);
+router.get('/maps/geocode', c.geocode);
+router.post('/payments/create-order', authenticate, c.createPaymentOrder);
+router.post('/payments/verify', authenticate, c.verifyPayment);
+module.exports = router;
