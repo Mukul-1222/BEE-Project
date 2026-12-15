@@ -534,11 +534,7 @@ Add an appropriate license file before distributing the project publicly.
 ---
 ---
 
-## CE 1 Milestone Scope
 
-- Initial React 19 + Vite frontend scaffolding and routing setup.
-- Express.js 5 and MongoDB backend configuration with health and public endpoints.
-- Core authentication, marketplace browsing, and foundational UI workflows.
 
 
 **TradeHub — Buy. Sell. Trade.**
